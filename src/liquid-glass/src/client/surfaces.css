@@ -1,0 +1,412 @@
+/*
+ * Lightweight glass for Harness' own surfaces. The page background and palette
+ * stay stock. Translucent fills, inner rims and soft shadows do the work here;
+ * no page-level filter, backdrop-filter or animation is added.
+ */
+
+/* Match the Liquid Glass docs' type: Geist for UI, Geist Mono for code. */
+body {
+  --dsh-font-family-text: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif !important;
+  --dsh-font-family-code: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important;
+  --dsw-alias-button-info-fill: #0064ff !important;
+  --dsw-alias-brand-primary: #0064ff !important;
+}
+
+html {
+  --dsh-lg-rim-hi: rgba(255, 255, 255, 0.92);
+  --dsh-lg-rim-lo: rgba(255, 255, 255, 0.48);
+  --dsh-lg-edge: rgba(255, 255, 255, 0.6);
+  --dsh-lg-outline: rgba(24, 44, 82, 0.13);
+  --dsh-lg-shadow: 0 22px 46px -24px rgba(24, 44, 82, 0.3), 0 3px 12px rgba(24, 44, 82, 0.06);
+}
+
+body[data-ds-dark-theme] {
+  --dsh-lg-rim-hi: rgba(255, 255, 255, 0.22);
+  --dsh-lg-rim-lo: rgba(255, 255, 255, 0.08);
+  --dsh-lg-edge: rgba(255, 255, 255, 0.14);
+  --dsh-lg-outline: rgba(0, 0, 0, 0.5);
+  --dsh-lg-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Settings is a large, text-heavy floating card. Paint it with CSS only: a
+   GlassLayer behind it snapshots the page, which also contains the dialog and
+   its nested glass controls, so every hover/scroll can feed those captures
+   back into the canvas as a bright smear and an expensive full-panel redraw. */
+[data-shortcut-modal='settings'] {
+  border-radius: 2rem !important;
+  background-color: var(--dsw-alias-bg-layer-2) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow:
+    inset 0 1px 0 var(--dsh-lg-rim-hi),
+    inset 0 -1px 0 var(--dsh-lg-rim-lo),
+    inset 0 0 0 1px var(--dsh-lg-edge),
+    0 0 0 1px var(--dsh-lg-outline),
+    var(--dsh-lg-shadow) !important;
+}
+
+/* The stock mask dims and backdrop-blurs the whole page, which makes every
+   control behind it re-composite while the pointer moves inside Settings. Keep
+   the click blocker but let the lightweight surfaces behind stay untouched. */
+[role='presentation']:has(> [data-shortcut-modal='settings']) > [aria-hidden='true'] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:is([data-composer-card], [data-session-panel]) {
+  --dsh-lg-surface-fill: var(--dsw-alias-bg-layer-1);
+  background-color: var(--dsh-lg-surface-fill);
+  background-color: color-mix(
+    in srgb,
+    var(--dsh-lg-surface-fill) var(--dsh-lg-tint-mix, 78%),
+    transparent
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 var(--dsh-lg-rim-hi),
+    inset 0 -1px 0 var(--dsh-lg-rim-lo),
+    inset 0 0 0 1px var(--dsh-lg-edge),
+    0 0 0 1px var(--dsh-lg-outline),
+    var(--dsh-lg-shadow) !important;
+}
+
+[data-composer-card] {
+  --dsh-lg-surface-fill: var(--dsw-specific-input-major);
+}
+
+/* Harness paints a 36px transparent-to-bg-base fade on the composer seat, the
+   layer around the input card. On the light glass composer that reads as an
+   extra slab of colour beneath the card, so the seat stays the page colour. */
+[data-composer-seat] {
+  background: none !important;
+}
+
+/* The sticky seat overlaps the transcript. End the fade at the readings,
+   regardless of draft height, font size or the number of rows in the dock. */
+[data-conversation-content][data-content-phase='active'] [data-composer-seat]:has([data-composer-dock]) {
+  anchor-scope: --lg-dock;
+}
+[data-composer-seat] [data-composer-dock] {
+  anchor-name: --lg-dock;
+}
+[data-conversation-content][data-content-phase='active'] [data-composer-seat]:has([data-composer-dock])::after {
+  content: '';
+  position: absolute;
+  position-anchor: --lg-dock;
+  inset: auto 0 0;
+  top: calc(anchor(top, calc(100% - 36px)) - 64px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent,
+    color-mix(in srgb, var(--dsw-alias-bg-base) 74%, transparent) 24px,
+    var(--dsw-alias-bg-base) 48px);
+}
+
+/* Only the composer keeps an official GlassCard behind it. Its foreground
+   stays transparent while the glass is active; modals park the glass in
+   ComposerGlassCard and this rule falls back to the lightweight CSS surface. */
+[data-composer-card][data-lg-glass-backed] {
+  position: relative;
+  z-index: 1;
+  corner-shape: round;
+  --dsw-elevation-stroke-color: transparent;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-session-panel] {
+  border-radius: 22px !important;
+}
+
+/* Harness menus already have a material child with its own backdrop filter;
+   light that child once and add the glass rim outside it. */
+[data-menu-material] {
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 var(--dsh-lg-rim-hi),
+    inset 0 -1px 0 var(--dsh-lg-rim-lo),
+    inset 0 0 0 1px var(--dsh-lg-edge),
+    0 0 0 1px var(--dsh-lg-outline),
+    var(--dsh-lg-shadow) !important;
+}
+
+[data-menu-material] > [class*='_material'] {
+  border-radius: inherit;
+  background: var(--dsw-alias-bg-overlay);
+  background: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-overlay) var(--lg-panel-cover),
+    transparent
+  ) !important;
+  -webkit-backdrop-filter: blur(var(--dsh-lg-blur, 10px)) saturate(135%) !important;
+  backdrop-filter: blur(var(--dsh-lg-blur, 10px)) saturate(135%) !important;
+  box-shadow:
+    inset 0 1px 0 var(--dsh-lg-rim-hi),
+    inset 0 -1px 0 var(--dsh-lg-rim-lo),
+    inset 0 0 0 1px var(--dsh-lg-edge);
+}
+
+@keyframes lg-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Harness's non-context menus (permission, selects) carry no phase animation. */
+[data-menu-material]:not([data-menu-phase]):not([data-model-menu]) {
+  transform-origin: bottom center;
+  animation: lg-menu-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+[data-model-menu][data-menu-material] {
+  border-radius: 22px !important;
+}
+
+@keyframes lg-model-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-model-menu] {
+  transform-origin: bottom right;
+  animation: lg-model-menu-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-model-menu],
+  [data-menu-material]:not([data-menu-phase]):not([data-model-menu]) {
+    animation: none;
+  }
+}
+
+/* The model/reasoning menu: its rows stay Harness' own controls. */
+[data-model-menu] button {
+  border-radius: 14px;
+}
+
+/* Composer toolbar: rings on every control, translucent fill on soft chips. */
+[data-composer-card] :is(button, select):not([data-composer-overlay] *):not(.lg-glass-skin-button):not(.lg-model-trigger):not(.lg-permission-trigger) {
+  box-shadow:
+    inset 0 1px 0 var(--dsh-lg-rim-hi),
+    inset 0 0 0 1px var(--dsh-lg-edge),
+    0 0 0 1px var(--dsh-lg-outline);
+}
+
+[data-composer-card] :is(button, select):not([data-composer-overlay] *):not(.lg-glass-skin-button):not(.lg-model-trigger):not(.lg-permission-trigger):is([class*='_add'], [class*='_trigger'], [class*='_select']) {
+  background-color: color-mix(
+    in srgb,
+    var(--dsh-lg-surface-fill) 62%,
+    transparent
+  );
+  box-shadow:
+    inset 0 1px 0 var(--dsh-lg-rim-hi),
+    inset 0 -1px 0 var(--dsh-lg-rim-lo),
+    inset 0 0 0 1px var(--dsh-lg-edge),
+    0 0 0 1px var(--dsh-lg-outline);
+}
+
+[data-composer-card] :is(button, select):not([data-composer-overlay] *):not(.lg-glass-skin-button):not(.lg-model-trigger):not(.lg-permission-trigger):is([class*='_add'], [class*='_trigger'], [class*='_select']):hover:not(:disabled) {
+  background-color: color-mix(
+    in srgb,
+    var(--dsh-lg-surface-fill) 76%,
+    transparent
+  );
+  box-shadow:
+    inset 0 1px 0 var(--dsh-lg-rim-hi),
+    inset 0 -1px 0 var(--dsh-lg-rim-lo),
+    inset 0 0 0 1px var(--dsh-lg-edge),
+    0 0 0 1px var(--dsh-lg-outline),
+    0 4px 12px -8px var(--dsh-lg-outline);
+}
+
+[data-composer-card] button[class*='_primary']:not([data-composer-overlay] *):not(.lg-glass-skin-button):not(.lg-model-trigger):not(.lg-permission-trigger) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 4px 12px -2px color-mix(in srgb, var(--dsw-alias-button-info-fill) 46%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html {
+    --dsh-lg-tint-mix: 96% !important;
+  }
+}
+
+/* Keep highlights local. No transform or filter on scrolling or draggable roots. */
+body {
+  --lg-panel-cover: max(72%, var(--dsh-lg-tint-mix));
+  --lg-pane: var(--dsw-alias-bg-layer-2, #fff);
+  --lg-sheen: linear-gradient(155deg, rgb(255 255 255 / 38%), transparent 52%, rgb(130 170 240 / 6%));
+  --lg-bevel: inset 0 1px var(--dsh-lg-rim-hi), inset 0 -1px var(--dsh-lg-rim-lo),
+    inset 0 0 0 1px var(--dsh-lg-edge), 0 0 0 1px var(--dsh-lg-outline);
+  --lg-compact: var(--lg-bevel), 0 3px 8px -5px var(--dsh-lg-outline);
+}
+body[data-ds-dark-theme] {
+  --lg-pane: var(--dsw-alias-bg-layer-2, #28282b);
+  --lg-sheen: linear-gradient(155deg, rgb(255 255 255 / 8%), transparent 55%, rgb(130 170 240 / 4%));
+}
+
+@media (forced-colors: none) {
+  :is([data-search-field], input[data-files-search]:not([data-search-field] *),
+      [data-menu-field]:not([data-search-field] *), [data-session-panel-toggle],
+      [data-dockkit-add-tab], [data-sidebar-opener], [data-sidebar-toggle],
+      [data-sidebar-right-toggle], [data-files-search-toggle],
+      [data-shortcut-modal='settings'] input:is([type='text'], [type='search']):not([data-search-field] *, .lg-ui *)) {
+    border-radius: 14px;
+    background-color: color-mix(in srgb, var(--lg-pane) var(--dsh-lg-tint-mix), transparent);
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-compact);
+  }
+
+  :is([data-search-field], [data-files-search], [data-menu-field]):focus-within {
+    box-shadow: var(--lg-bevel), 0 0 0 2px color-mix(in srgb, var(--dsh-lg-accent) 56%, transparent);
+  }
+
+  :is([data-dockkit-tab], [data-sidebar-right-tab],
+      [data-shortcut-modal='settings'] [role='tab']):is(:hover, [aria-selected='true'], [aria-current='page'], [aria-current='true']) {
+    border-radius: 12px;
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-compact);
+  }
+
+  :is([data-dockkit-tab], [data-sidebar-right-tab], [data-shortcut-modal='settings'] [role='tab'])[aria-selected='true'] {
+    background-color: color-mix(in srgb, var(--dsh-lg-accent) 13%, var(--lg-pane));
+    box-shadow: var(--lg-bevel), inset 0 -2px color-mix(in srgb, var(--dsh-lg-accent) 65%, transparent);
+  }
+
+  /* The sidebar rows use transparent inline borders for their hit area.
+     Paint only inside those borders so there is a single selection shape. */
+  [data-sidebar-list-area] [role='treeitem'][aria-selected='true'] {
+    background: linear-gradient(105deg,
+      color-mix(in srgb, var(--dsh-lg-accent) 11%, transparent),
+      color-mix(in srgb, var(--dsh-lg-accent) 6%, transparent)) padding-box;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  body[data-ds-dark-theme] [data-sidebar-list-area] [role='treeitem'][aria-selected='true'] {
+    background: linear-gradient(105deg,
+      color-mix(in srgb, var(--dsh-lg-accent) 23%, transparent),
+      color-mix(in srgb, var(--dsh-lg-accent) 12%, transparent)) padding-box;
+  }
+  [data-sidebar-list-area] [role='treeitem'][aria-selected='false']:hover {
+    background-color: color-mix(in srgb, currentColor 5%, transparent);
+    border-radius: 12px;
+  }
+  /* The workspace header's 28px search/view/add buttons stay Harness' own flat
+     icons. A glass bevel turns the three of them into empty white boxes on the
+     light sidebar. */
+  :is([data-plugin-toolbar], [data-discover-toolbar]) button:not([data-glass-host], [disabled], [aria-disabled='true'], [role='switch']) {
+    border-radius: 14px;
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-compact);
+  }
+
+  [data-composer-card] :is([data-composer-chip], [data-composer-quote]):not([data-composer-chip-selected]) {
+    border-radius: 8px;
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-bevel);
+  }
+
+  :is([data-dockkit-float], [data-quote-popover]) {
+    background-color: color-mix(in srgb, var(--lg-pane) var(--lg-panel-cover), transparent);
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-bevel), var(--dsh-lg-shadow);
+  }
+
+  /* The stats attribute sits on the inner <dl>, not on the floating dialog.
+     Skin the portaled dialog panel itself so the rows stay borderless. */
+  body > div[role='dialog'][style*='position-anchor'] {
+    background-color: color-mix(in srgb, var(--lg-pane) var(--lg-panel-cover), transparent);
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-bevel), var(--dsh-lg-shadow);
+  }
+}
+
+/* The input's shader needs sampling room, but its output and its shadow
+   must stop at the physical card edge, including during a resize. */
+[data-composer-card] > .lg-composer-glass {
+  overflow: clip;
+  overflow-clip-margin: 0;
+  border: none !important;
+  clip-path: inset(0 round var(--dsw-radius-panel, 28px));
+}
+[data-composer-card][data-lg-glass-backed]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 4px 14px -7px rgb(15 25 45 / 14%);
+}
+
+/* The conversation background can be a single flat colour. A narrow inner
+   highlight keeps the entire lens visible there without an outer dark band. */
+.lg-composer-glass[data-composer-surface='hybrid']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(80 106 142 / 13%),
+    inset 0 2px 3px rgb(255 255 255 / 74%),
+    inset 0 -2px 5px rgb(105 139 188 / 8%),
+    inset 0 0 12px rgb(90 119 163 / 8%);
+}
+body[data-ds-dark-theme] .lg-composer-glass[data-composer-surface='hybrid']::after {
+  box-shadow:
+    inset 0 0 0 1px rgb(222 235 255 / 19%),
+    inset 0 2px 4px rgb(255 255 255 / 12%),
+    inset 0 -2px 5px rgb(166 194 255 / 9%),
+    inset 0 0 14px rgb(196 218 255 / 8%);
+}
+/* Short side reflections stay inside the clipped lens even on a flat backdrop. */
+.lg-composer-glass[data-composer-surface='hybrid']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 10px 46% at left 43%, rgb(199 222 255 / 21%), transparent),
+    radial-gradient(ellipse 10px 46% at right 57%, rgb(226 238 255 / 20%), transparent);
+}
+/* Match the 32px Card example, leaving all tint and edge light to its shader. */
+[data-composer-card][data-lg-glass-backed]:has(> [data-composer-surface='clear']) {
+  border-radius: 32px;
+}
+[data-composer-card] > .lg-composer-glass[data-composer-surface='clear'] {
+  clip-path: inset(0 round 32px);
+}
+
+html[data-dsh-lg-surface='liquid'] body {
+  --lg-sheen: linear-gradient(155deg, rgb(255 255 255 / 9%), transparent 48%);
+  --lg-panel-cover: max(76%, var(--dsh-lg-tint-mix));
+}
+html[data-dsh-lg-surface='frosted'] body {
+  --lg-panel-cover: max(87%, var(--dsh-lg-tint-mix));
+  --lg-sheen: none;
+}
+html[data-dsh-lg-surface] [data-glass-popup][data-glass-off] {
+  background: color-mix(in srgb, var(--lg-pane) var(--lg-panel-cover), transparent);
+  -webkit-backdrop-filter: blur(var(--dsh-lg-blur, 10px));
+  backdrop-filter: blur(var(--dsh-lg-blur, 10px));
+}
+
+/* The shader renders beyond the frame for refraction. Its transparent
+   overscan must not increase the editor's scrollable overflow on caret moves. */
+[data-composer-card] button[data-glass-host] {
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}

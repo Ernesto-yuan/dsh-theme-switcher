@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Personalization",
-    "description": "Palette and material settings: 20 light and dark palettes with inspectable color values, custom solid, gradient (drag each color's spread point) and image backgrounds, and frosted-glass blur; compatible with the Liquid Glass plugin."
+    "title": "Personalization & Liquid Glass",
+    "description": "One plugin for both personalization and Liquid Glass: 20 inspectable light and dark palettes, custom solid/gradient (draggable color spread points)/image backgrounds, My backgrounds, Liquid Glass material controls and the full glass control skin. The separate liquid-glass plugin is no longer needed."
   }
 }

@@ -1,14 +1,15 @@
 {
   "name": "dsh-theme-switcher",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Personalization for DSH: 20 light/dark palettes with inspectable color values, custom solid and gradient backgrounds with manual color spread points, local picture backgrounds, frosted material, and Liquid Glass compatibility. 个性化：配色、渐变、图片背景、毛玻璃。",
+  "description": "Personalization for DSH, now one plugin with Liquid Glass built in: 20 light/dark palettes with inspectable color values, custom solid and gradient backgrounds with manual color spread points, local picture backgrounds, Liquid Glass surfaces/controls and a personalization page containing both appearance and glass controls.",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "theme",
     "personalization",
+    "liquid-glass",
     "glass"
   ],
   "license": "MIT",
@@ -27,6 +28,7 @@
     "icon.svg",
     "CHANGELOG.md",
     "README.md",
+    "src/**",
     "vendor/dsh-liquid-glass/**"
   ],
   "dsh": {
