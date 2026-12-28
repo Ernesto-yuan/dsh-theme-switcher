@@ -1,8 +1,8 @@
 {
   "name": "dsh-theme-switcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Personalization for DSH: 20 light/dark palettes (including macaron gradients and a rainbow), a color and gradient picker, eight emoji backgrounds plus your own emoji set or image, frosted glass, and a pinned sidebar page. 个性化：配色、渐变、Emoji 与图片背景、毛玻璃。",
+  "description": "Personalization for DSH: 20 light/dark palettes with inspectable color values, custom solid and gradient backgrounds with manual color spread points, local picture backgrounds, frosted material, and Liquid Glass compatibility. 个性化：配色、渐变、图片背景、毛玻璃。",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -25,7 +25,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "README.md",
+    "vendor/dsh-liquid-glass/**"
   ],
   "dsh": {
     "bundle": {

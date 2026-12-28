@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Liquid Glass",
+    "description": "Adds Liquid Glass entry controls and an appearance studio to DeepSeek Harness using the official bilalgursen/liquid-glass React components. The Harness page background stays stock with no added gradient, while the New Session button, composer, task panel, menus, and in-conversation buttons use lightweight glass surfaces. Open the studio from the Liquid Glass button at the sidebar foot or the droplet button in the New Session row to tune surface, tint, blur, accent, and theme. Settings stay in this browser."
+  }
+}

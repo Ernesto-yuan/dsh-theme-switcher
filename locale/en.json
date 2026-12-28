@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Personalization",
-    "description": "Palette and material settings: 20 light and dark palettes (including gradients and a rainbow), a color and gradient picker, eight emoji backgrounds plus your own emoji set or image, and frosted-glass blur."
+    "description": "Palette and material settings: 20 light and dark palettes with inspectable color values, custom solid, gradient (drag each color's spread point) and image backgrounds, and frosted-glass blur; compatible with the Liquid Glass plugin."
   }
 }

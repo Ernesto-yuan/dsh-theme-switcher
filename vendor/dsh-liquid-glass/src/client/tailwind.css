@@ -1,0 +1,66 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where([data-ds-dark-theme], [data-ds-dark-theme] *));
+
+@source "../../vendor/liquid-glass";
+@source "./";
+
+/*
+ * Tailwind's utilities are compiled for the vendored Liquid Glass UI files, but
+ * the Harness page must keep its own global preflight. This reset mirrors the
+ * parts of Tailwind's base rules the kit's controls depend on, and is limited
+ * to the kit's own roots and our studio.
+ */
+@layer base {
+  :where([data-glass-host], [data-glass-popup], .lg-ui),
+  :where([data-glass-host], [data-glass-popup], .lg-ui) *,
+  :where([data-glass-host], [data-glass-popup], .lg-ui) *::before,
+  :where([data-glass-host], [data-glass-popup], .lg-ui) *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: currentColor;
+  }
+
+  :where([data-glass-host], [data-glass-popup], .lg-ui) :where(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  :where([data-glass-host], [data-glass-popup], .lg-ui) :where(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+  }
+
+  :where([data-glass-host], [data-glass-popup], .lg-ui) :where(ol, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where([data-glass-host], [data-glass-popup], .lg-ui) :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  :where([data-glass-host], [data-glass-popup], .lg-ui) :where(button, input, select, textarea) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
+  }
+
+  :where([data-glass-host], [data-glass-popup], .lg-ui) :where(img, svg, video, canvas) {
+    display: block;
+    vertical-align: middle;
+  }
+
+  :where([data-glass-host], [data-glass-popup], .lg-ui) :where(img, video) {
+    max-width: 100%;
+    height: auto;
+  }
+}

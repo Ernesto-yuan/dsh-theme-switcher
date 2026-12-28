@@ -1,3 +1,3 @@
 - insert:
     - id: theme-switcher
-      name: 'dsh-theme-switcher'
+      name: '@local/dsh-theme-switcher'
